@@ -6,7 +6,7 @@
 class Database {
     protected $pdo;
     private $host = 'localhost';
-    private $db = 'mockdb';
+    private $db = 'newspaper_sys';
     private $user = 'root';
     private $pass = '';
     private $charset = 'utf8mb4';

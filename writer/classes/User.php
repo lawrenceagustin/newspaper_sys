@@ -135,5 +135,4 @@ class User extends Database {
         return $this->executeNonQuery($sql, [$id]);
     }
 }
-
 ?>

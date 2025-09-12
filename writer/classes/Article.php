@@ -1,5 +1,4 @@
 <?php  
-
 require_once 'Database.php';
 require_once 'User.php';
 /**
@@ -14,9 +13,9 @@ class Article extends Database {
      * @param int $author_id The ID of the author.
      * @return int The ID of the newly created article.
      */
-    public function createArticle($title, $content, $author_id) {
-        $sql = "INSERT INTO articles (title, content, author_id, is_active) VALUES (?, ?, ?, 0)";
-        return $this->executeNonQuery($sql, [$title, $content, $author_id]);
+    public function createArticle($title, $content, $author_id, $image_path = null) {
+        $sql = "INSERT INTO articles (title, content, author_id, image_path, is_active) VALUES (?, ?, ?, ?, 0)";
+        return $this->executeNonQuery($sql, [$title, $content, $author_id, $image_path]);
     }
 
     /**
@@ -31,6 +30,15 @@ class Article extends Database {
         }
         $sql = "SELECT * FROM articles JOIN school_publication_users ON articles.author_id = school_publication_users.user_id ORDER BY articles.created_at DESC";
         return $this->executeQuery($sql);
+    }
+
+    public function getSharedArticles($user_id) {
+        $sql = "SELECT a.article_id, a.title, a.content, a.image_path
+                FROM shared_articles sa
+                JOIN articles a ON sa.article_id = a.article_id
+                WHERE sa.writer_id = ?
+                ORDER BY a.created_at DESC";
+        return $this->executeQuery($sql, [$user_id]);
     }
 
     public function getActiveArticles($id = null) {
@@ -54,25 +62,16 @@ class Article extends Database {
         return $this->executeQuery($sql, [$user_id]);
     }
 
-    /**
-     * Updates an article.
-     * @param int $id The article ID to update.
-     * @param string $title The new title.
-     * @param string $content The new content.
-     * @return int The number of affected rows.
-     */
-    public function updateArticle($id, $title, $content) {
-        $sql = "UPDATE articles SET title = ?, content = ? WHERE article_id = ?";
-        return $this->executeNonQuery($sql, [$title, $content, $id]);
+    public function updateArticle($article_id, $title, $content, $image_path = null) {
+        if ($image_path) {
+            $sql = "UPDATE articles SET title = ?, content = ?, image_path = ? WHERE article_id = ?";
+            return $this->executeNonQuery($sql, [$title, $content, $image_path, $article_id]);
+        } else {
+            $sql = "UPDATE articles SET title = ?, content = ? WHERE article_id = ?";
+            return $this->executeNonQuery($sql, [$title, $content, $article_id]);
+        }
     }
     
-    /**
-     * Toggles the visibility (is_active status) of an article.
-     * This operation is restricted to admin users only.
-     * @param int $id The article ID to update.
-     * @param bool $is_active The new visibility status.
-     * @return int The number of affected rows.
-     */
     public function updateArticleVisibility($id, $is_active) {
         $userModel = new User();
         if (!$userModel->isAdmin()) {
@@ -82,15 +81,62 @@ class Article extends Database {
         return $this->executeNonQuery($sql, [(int)$is_active, $id]);
     }
 
-
-    /**
-     * Deletes an article.
-     * @param int $id The article ID to delete.
-     * @return int The number of affected rows.
-     */
     public function deleteArticle($id) {
         $sql = "DELETE FROM articles WHERE article_id = ?";
         return $this->executeNonQuery($sql, [$id]);
+    }
+
+    public function getAllArticles() {
+        $sql = "SELECT a.*, u.username 
+                FROM articles a
+                JOIN school_publication_users u ON a.author_id = u.user_id
+                ORDER BY a.created_at DESC";
+        return $this->executeQuery($sql);
+    }
+
+    public function requestEditAccess($article_id, $requester_id) {
+        $sql = "INSERT INTO edit_requests (article_id, requester_id) VALUES (?, ?)";
+        $this->executeNonQuery($sql, [$article_id, $requester_id]);
+        $request_id = $this->getLastInsertId();
+        $sql2 = "SELECT author_id, title FROM articles WHERE article_id = ?";
+        $result = $this->executeQuery($sql2, [$article_id]);
+    
+        if (!empty($result)) {
+            $author_id = $result[0]['author_id'];
+            $title = $result[0]['title'];
+            $message = "A writer requested edit access to your article: " . $title;
+            $sql3 = "INSERT INTO notifications (user_id, message, related_request_id) VALUES (?, ?, ?)";
+            $this->executeNonQuery($sql3, [$author_id, $message, $request_id]);
+        }
+        return $request_id;
+    }
+    
+    public function respondToEditRequest($request_id, $author_id, $response) {
+        $sql = "SELECT * FROM edit_requests WHERE request_id = ?";
+        $request = $this->executeQuery($sql, [$request_id]);
+    
+        if (empty($request)) return false;
+    
+        $article_id   = $request[0]['article_id'];
+        $requester_id = $request[0]['requester_id'];
+    
+        if ($response === 'accept') {
+            $sql2 = "INSERT INTO shared_articles (article_id, writer_id) VALUES (?, ?)";
+            $this->executeNonQuery($sql2, [$article_id, $requester_id]);
+        
+            $message = "Your edit request for Article #$article_id has been accepted.";
+            $sql3 = "INSERT INTO notifications (user_id, message) VALUES (?, ?)";
+            $this->executeNonQuery($sql3, [$requester_id, $message]);
+        }
+         else {
+            $message = "Your edit request for Article #$article_id has been rejected.";
+            $sql4 = "INSERT INTO notifications (user_id, message, related_request_id) VALUES (?, ?, ?)";
+            $this->executeNonQuery($sql4, [$requester_id, $message, $request_id]);
+        }
+        $sql5 = "DELETE FROM edit_requests WHERE request_id = ?";
+        $this->executeNonQuery($sql5, [$request_id]);
+    
+        return true;
     }
 }
 ?>

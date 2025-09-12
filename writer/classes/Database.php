@@ -6,7 +6,7 @@
 class Database {
     protected $pdo;
     private $host = 'localhost';
-    private $db = 'mockdb';
+    private $db = 'newspaper_sys';
     private $user = 'root';
     private $pass = '';
     private $charset = 'utf8mb4';
@@ -26,6 +26,12 @@ class Database {
         } catch (\PDOException $e) {
             throw new \PDOException($e->getMessage(), (int)$e->getCode());
         }
+    }
+
+    public function getLastInsertId() {
+        $sql = "SELECT LAST_INSERT_ID() AS id";
+        $row = $this->executeQuerySingle($sql);
+        return $row ? intval($row['id']) : null;
     }
 
     /**
@@ -62,7 +68,6 @@ class Database {
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
-
     /**
      * Returns the ID of the last inserted row.
      * @return string

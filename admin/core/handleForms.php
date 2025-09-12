@@ -14,7 +14,7 @@ if (isset($_POST['insertNewUserBtn'])) {
 			if (!$userObj->usernameExists($username)) {
 
 				if ($userObj->registerUser($username, $email, $password)) {
-					header("Location: ../login.php");
+					header("Location: ../../login.php");
 				}
 
 				else {
@@ -55,14 +55,14 @@ if (isset($_POST['loginUserBtn'])) {
 		else {
 			$_SESSION['message'] = "Username/password invalid";
 			$_SESSION['status'] = "400";
-			header("Location: ../login.php");
+			header("Location: ../../login.php");
 		}
 	}
 
 	else {
 		$_SESSION['message'] = "Please make sure there are no empty input fields";
 		$_SESSION['status'] = '400';
-		header("Location: ../login.php");
+		header("Location: ../../login.php");
 	}
 
 }
@@ -76,10 +76,26 @@ if (isset($_POST['insertAdminArticleBtn'])) {
 	$title = $_POST['title'];
 	$description = $_POST['description'];
 	$author_id = $_SESSION['user_id'];
-	if ($articleObj->createArticle($title, $description, $author_id)) {
-		header("Location: ../index.php");
+
+	$image_path = null;
+	if (!empty($_FILES['article_image']['name'])) { 
+			$targetDir = __DIR__ . "/../uploads/articles/";
+			if (!file_exists($targetDir)) {
+					mkdir($targetDir, 0777, true);
+			}
+
+			$fileName = time() . "_" . basename($_FILES['article_image']['name']);
+			$targetFile = $targetDir . $fileName;
+
+			if (move_uploaded_file($_FILES['article_image']['tmp_name'], $targetFile)) {
+					$image_path = "uploads/articles/" . $fileName;
+			}
 	}
 
+	if ($articleObj->createArticle($title, $description, $author_id, $image_path)) {
+			header("Location: ../articles_submitted.php");
+			exit;
+	}
 }
 
 if (isset($_POST['editArticleBtn'])) {
@@ -91,13 +107,47 @@ if (isset($_POST['editArticleBtn'])) {
 	}
 }
 
-if (isset($_POST['deleteArticleBtn'])) {
-	$article_id = $_POST['article_id'];
-	echo $articleObj->deleteArticle($article_id);
+if (isset($_POST['adminDeleteArticleBtn'])) {
+	$article_id = intval($_POST['article_id']);
+	$article = $articleObj->getArticles($article_id);
+	if (!$article) {
+			echo "not_found";
+			exit();
+	}
+
+	$author_id = $article['author_id'];
+	$title = $article['title'];
+	$deleted = $articleObj->deleteArticle($article_id);
+	if (!$deleted) {
+			echo "error_delete";
+			exit();
+	}
+
+	$msg = "Your article '{$title}' has been deleted by an admin.";
+	try {
+			$notificationObj->addNotification($author_id, $msg);
+	} catch (Throwable $e) {
+
+	}
+
+	echo "success";
+	exit();
 }
 
 if (isset($_POST['updateArticleVisibility'])) {
 	$article_id = $_POST['article_id'];
 	$status = $_POST['status'];
 	echo $articleObj->updateArticleVisibility($article_id,$status);
+}
+
+if (isset($_POST['deleteNotificationBtn'])) {
+	$notif_id = intval($_POST['notification_id']);
+	$user_id = $_SESSION['user_id'];
+
+	if ($notificationObj->deleteNotification($notif_id, $user_id)) {
+			echo "success";
+	} else {
+			echo "error";
+	}
+	exit();
 }

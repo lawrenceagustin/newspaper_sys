@@ -1,11 +1,8 @@
 <?php require_once 'classloader.php'; ?>
 <html lang="en">
 <head>
-  <!-- Required meta tags -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-  <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
   <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
   <style>
@@ -56,7 +53,10 @@
             <div class="form-group">
               <label for="exampleInputEmail1">Confirm Password</label>
               <input type="password" class="form-control" name="confirm_password" required>
-              <input type="submit" class="btn btn-primary float-right mt-4" name="insertNewUserBtn">
+              <div class="d-flex justify-content-between align-items-center">
+                <a href="../login.php" class="btn btn-outline-secondary mt-4">Back to Login</a>
+                <input type="submit" class="btn btn-primary mt-4" name="insertNewUserBtn" value="Register">
+              </div>
             </div>
           </div>
         </form>
