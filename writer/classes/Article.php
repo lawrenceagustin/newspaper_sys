@@ -13,9 +13,12 @@ class Article extends Database {
      * @param int $author_id The ID of the author.
      * @return int The ID of the newly created article.
      */
-    public function createArticle($title, $content, $author_id, $image_path = null) {
-        $sql = "INSERT INTO articles (title, content, author_id, image_path, is_active) VALUES (?, ?, ?, ?, 0)";
-        return $this->executeNonQuery($sql, [$title, $content, $author_id, $image_path]);
+
+    //NEW
+    public function createArticle($title, $content, $author_id, $image_path = null, $category_id = null) {
+        $sql = "INSERT INTO articles (title, content, author_id, image_path, category_id, is_active) 
+                VALUES (?, ?, ?, ?, ?, 0)";
+        return $this->executeNonQuery($sql, [$title, $content, $author_id, $image_path, $category_id]);
     }
 
     /**
@@ -42,36 +45,40 @@ class Article extends Database {
     }
 
     public function getActiveArticles($id = null) {
-        if ($id) {
-            $sql = "SELECT * FROM articles WHERE article_id = ?";
-            return $this->executeQuerySingle($sql, [$id]);
-        }
-        $sql = "SELECT * FROM articles 
-                JOIN school_publication_users ON 
-                articles.author_id = school_publication_users.user_id 
-                WHERE is_active = 1 ORDER BY articles.created_at DESC";
-                
+        $sql = "SELECT a.*, u.username, u.is_admin, c.name AS category_name
+                FROM articles a
+                JOIN school_publication_users u ON a.author_id = u.user_id
+                LEFT JOIN categories c ON a.category_id = c.category_id
+                WHERE a.is_active = 1
+                ORDER BY a.created_at DESC";
         return $this->executeQuery($sql);
     }
 
     public function getArticlesByUserID($user_id) {
-        $sql = "SELECT * FROM articles 
-                JOIN school_publication_users ON 
-                articles.author_id = school_publication_users.user_id
-                WHERE author_id = ? ORDER BY articles.created_at DESC";
+        $sql = "
+            SELECT a.*, c.name AS category_name, u.username
+            FROM articles a
+            LEFT JOIN categories c ON a.category_id = c.category_id
+            LEFT JOIN school_publication_users u ON a.author_id = u.user_id
+            WHERE a.author_id = ?
+            ORDER BY a.created_at DESC
+        ";
         return $this->executeQuery($sql, [$user_id]);
     }
 
-    public function updateArticle($article_id, $title, $content, $image_path = null) {
-        if ($image_path) {
-            $sql = "UPDATE articles SET title = ?, content = ?, image_path = ? WHERE article_id = ?";
-            return $this->executeNonQuery($sql, [$title, $content, $image_path, $article_id]);
-        } else {
-            $sql = "UPDATE articles SET title = ?, content = ? WHERE article_id = ?";
-            return $this->executeNonQuery($sql, [$title, $content, $article_id]);
+    //NEW
+    public function updateArticle($id, $title, $content, $category_id = null, $imagePath = null) {
+        $params = [$title, $content, $category_id, $id];
+        $sql = "UPDATE articles SET title = ?, content = ?, category_id = ?";
+
+        if ($imagePath !== null) {
+            $sql .= ", image_path = ?";
+            $params = [$title, $content, $category_id, $imagePath, $id];
         }
-    }
-    
+        $sql .= " WHERE article_id = ?";
+    return $this->executeNonQuery($sql, $params);
+}
+
     public function updateArticleVisibility($id, $is_active) {
         $userModel = new User();
         if (!$userModel->isAdmin()) {
@@ -87,9 +94,10 @@ class Article extends Database {
     }
 
     public function getAllArticles() {
-        $sql = "SELECT a.*, u.username 
+        $sql = "SELECT a.*, u.username, c.name AS category_name
                 FROM articles a
                 JOIN school_publication_users u ON a.author_id = u.user_id
+                LEFT JOIN categories c ON a.category_id = c.category_id
                 ORDER BY a.created_at DESC";
         return $this->executeQuery($sql);
     }
@@ -138,5 +146,13 @@ class Article extends Database {
     
         return true;
     }
+
+    public function getAllCategories() {
+        $sql = "SELECT * FROM categories ORDER BY name ASC";
+        return $this->executeQuery($sql);
+    }
+
+
+
 }
 ?>

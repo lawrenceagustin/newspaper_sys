@@ -24,18 +24,18 @@ class Article extends Database {
      * @param int|null $id The article ID to retrieve, or null for all articles.
      * @return array
      */
-    public function getArticles($id = null) {
-        if ($id) {
-            $sql = "SELECT * FROM articles WHERE article_id = ?";
-            return $this->executeQuerySingle($sql, [$id]);
-        }
-        $sql = "SELECT * FROM articles 
-                JOIN school_publication_users ON 
-                articles.author_id = school_publication_users.user_id 
-                ORDER BY articles.created_at DESC";
-
+    public function getArticles() {
+        $sql = "
+            SELECT a.*, u.username, c.name AS category_name
+            FROM articles a
+            LEFT JOIN school_publication_users u ON a.author_id = u.user_id
+            LEFT JOIN categories c ON a.category_id = c.category_id
+            ORDER BY a.created_at DESC
+        ";
         return $this->executeQuery($sql);
     }
+
+
 
     public function getActiveArticles($id = null) {
         if ($id) {
@@ -93,5 +93,33 @@ class Article extends Database {
         $sql = "DELETE FROM articles WHERE article_id = ?";
         return $this->executeNonQuery($sql, [$id]);
     }
+
+
+
+    //new
+    public function createCategory($name) {
+        $sql = "INSERT INTO categories (name) VALUES (?)";
+        return $this->executeNonQuery($sql, [$name]);
+    }
+
+    public function getAllCategories() {
+        $sql = "SELECT * FROM categories ORDER BY name ASC";
+        return $this->executeQuery($sql);
+    }
+
+
+    public function deleteCategory($id) {
+        $sql = "DELETE FROM categories WHERE category_id = ?";
+        return $this->executeNonQuery($sql, [$id]);
+    }
+
+    public function updateCategory($id, $name) {
+        $sql = "UPDATE categories SET name = ? WHERE category_id = ?";
+        return $this->executeNonQuery($sql, [$name, $id]);
+    }
+
+
+
+    
 }
 ?>

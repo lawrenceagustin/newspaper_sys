@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginUserBtn'])) {
               <input type="password" name="password" required class="mt-1 w-full border border-gray-400 px-3 py-2 focus:border-black focus:ring-0">
             </div>
 
-            <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between">
               <div class="text-sm text-gray-700 space-x-3">
                 <a href="admin/register.php" class="underline hover:text-black">Register as Admin</a>
                 <span class="text-gray-400">|</span>
@@ -75,6 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginUserBtn'])) {
               </div>
               <input type="submit" value="Login" name="loginUserBtn" class="px-6 py-2 bg-black text-white font-semibold hover:bg-gray-800 focus:outline-none">
             </div>
+
           </div>
         </form>
       </div>

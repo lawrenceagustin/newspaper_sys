@@ -151,3 +151,31 @@ if (isset($_POST['deleteNotificationBtn'])) {
 	}
 	exit();
 }
+
+if (isset($_POST['addCategoryBtn'])) {
+    $name = trim($_POST['name']);
+    if (!empty($name)) {
+        $articleObj->createCategory($name);
+    }
+    header("Location: ../categories.php?success=1");
+    exit;
+}
+
+if (isset($_POST['editCategoryBtn'])) {
+    $id = intval($_POST['category_id']);
+    $name = trim($_POST['name']);
+    if (!empty($name)) {
+        $articleObj->updateCategory($id, $name);
+    }
+    header("Location: ../categories.php?updated=1");
+    exit;
+}
+
+if (isset($_POST['deleteCategoryBtn'])) {
+    $id = intval($_POST['category_id']);
+    $articleObj->deleteCategory($id);
+    header("Location: ../categories.php?deleted=1");
+    exit;
+}
+
+

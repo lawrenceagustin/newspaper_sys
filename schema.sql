@@ -30,7 +30,7 @@ CREATE TABLE notifications (
 CREATE TABLE edit_requests (
     request_id INT AUTO_INCREMENT PRIMARY KEY,
     article_id INT NOT NULL,
-    requester_id INT NOT NULL, -- the writer asking for access
+    requester_id INT NOT NULL,
     status ENUM('pending', 'accepted', 'rejected') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (article_id) REFERENCES articles(article_id) ON DELETE CASCADE,
@@ -40,9 +40,19 @@ CREATE TABLE edit_requests (
 CREATE TABLE shared_articles (
     shared_id INT AUTO_INCREMENT PRIMARY KEY,
     article_id INT NOT NULL,
-    writer_id INT NOT NULL, -- the one granted access
+    writer_id INT NOT NULL,
     granted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (article_id) REFERENCES articles(article_id) ON DELETE CASCADE,
     FOREIGN KEY (writer_id) REFERENCES school_publication_users(user_id) ON DELETE CASCADE
 );
 
+
+--azsdasdasdasdasdad--
+CREATE TABLE categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+ALTER TABLE articles 
+ADD COLUMN category_id INT NULL,
+ADD CONSTRAINT fk_category FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE SET NULL;

@@ -73,56 +73,55 @@ if (isset($_GET['logoutUserBtn'])) {
 }
 
 if (isset($_POST['insertWriterArticleBtn'])) {
-	$title = $_POST['title'];
-	$description = $_POST['description'];
-	$author_id = $_SESSION['user_id'];
-	$image_path = null;
-	if (!empty($_FILES['article_image']['name'])) {
-			$targetDir = __DIR__ . "/../uploads/articles/";
-			if (!file_exists($targetDir)) {
-					mkdir($targetDir, 0777, true);
-			}
+    $title = $_POST['title'];
+    $description = $_POST['description'];
+    $author_id = $_SESSION['user_id'];
+    $category_id = $_POST['category_id'] ?? null; // 👈 added
+    $image_path = null;
 
-			$fileName = time() . "_" . basename($_FILES['article_image']['name']);
-			$targetFile = $targetDir . $fileName;
+    if (!empty($_FILES['article_image']['name'])) {
+        $targetDir = __DIR__ . "/../uploads/articles/";
+        if (!file_exists($targetDir)) {
+            mkdir($targetDir, 0777, true);
+        }
 
-			if (move_uploaded_file($_FILES['article_image']['tmp_name'], $targetFile)) {
-					$image_path = "uploads/articles/" . $fileName;
-			}
-	}
+        $fileName = time() . "_" . basename($_FILES['article_image']['name']);
+        $targetFile = $targetDir . $fileName;
 
-	if ($articleObj->createArticle($title, $description, $author_id, $image_path)) {
-			header("Location: ../articles_submitted.php");
-			exit;
-	}
+        if (move_uploaded_file($_FILES['article_image']['tmp_name'], $targetFile)) {
+            $image_path = "uploads/articles/" . $fileName;
+        }
+    }
+
+    if ($articleObj->createArticle($title, $description, $author_id, $image_path, $category_id)) { // 👈 pass category_id
+        header("Location: ../articles_submitted.php");
+        exit;
+    }
 }
 
 if (isset($_POST['editArticleBtn'])) {
-	$article_id = $_POST['article_id'];
-	$title = $_POST['title'];
-	$description = $_POST['description'];
-	$image_path = null;
-	if (!empty($_FILES['image']['name'])) {
-			$targetDir = __DIR__ . "/../uploads/articles/";
-			if (!file_exists($targetDir)) mkdir($targetDir, 0777, true);
+    $article_id  = $_POST['article_id'];
+    $title       = $_POST['title'];
+    $description = $_POST['description'];
+    $category_id = !empty($_POST['category_id']) ? $_POST['category_id'] : null;
 
-			$fileName = time() . "_" . basename($_FILES['image']['name']);
-			$targetFile = $targetDir . $fileName;
+    $imagePath = null;
+    if (!empty($_FILES['image']['name'])) {
+        $targetDir  = "../uploads/";
+        $imagePath  = $targetDir . time() . "_" . basename($_FILES['image']['name']);
+        move_uploaded_file($_FILES['image']['tmp_name'], $imagePath);
+    }
 
-			if (move_uploaded_file($_FILES['image']['tmp_name'], $targetFile)) {
-					$image_path = "uploads/articles/" . $fileName;
-			}
-	}
-
-	if ($articleObj->updateArticle($article_id, $title, $description, $image_path)) {
-			header("Location: ../articles_submitted.php");
-			exit;
-	}
+    $articleObj->updateArticle($article_id, $title, $description, $category_id, $imagePath);
+    header("Location: ../articles_submitted.php");
+    exit;
 }
 
+
 if (isset($_POST['deleteArticleBtn'])) {
-	$article_id = $_POST['article_id'];
-	echo $articleObj->deleteArticle($article_id);
+    $article_id = $_POST['article_id'];
+    echo $articleObj->deleteArticle($article_id);
+    exit;
 }
 
 if (isset($_POST['updateArticleVisibility'])) {

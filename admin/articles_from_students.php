@@ -33,11 +33,19 @@ if (!$userObj->isAdmin()) {
       <?php $articles = $articleObj->getArticles(); ?>
       <?php foreach ($articles as $article) { ?>
         <div class="border border-gray-200 rounded-lg bg-white shadow-sm mb-8 articleCard transition hover:shadow-md">
+
           <div class="p-6">
             <h1 class="text-2xl font-bold mb-2"><?php echo htmlspecialchars($article['title']); ?></h1>
             <div class="text-sm text-gray-600 mb-2">
               <strong><?php echo htmlspecialchars($article['username']); ?></strong> · <?php echo htmlspecialchars($article['created_at']); ?>
             </div>  
+
+            <?php if (!empty($article['category_name'])): ?>
+              <span class="inline-block px-2 py-1 rounded bg-gray-600 text-white text-xs font-semibold mb-2">
+                <?= htmlspecialchars($article['category_name']) ?>
+              </span>
+            <?php endif; ?>
+
             <?php if ($article['is_active'] == 0) { ?>
               <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded mb-2">Status: PENDING</span>
             <?php } ?>

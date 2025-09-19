@@ -16,6 +16,7 @@
       <a href="../index.php" class="hover:underline">Main</a>
       <a href="articles_submitted.php" class="hover:underline">Articles Submitted</a>
       <a href="articles_from_students.php" class="hover:underline">Articles from Students</a>
+      <a href="categories.php" class="hover:underline">Categories</a>
       <a href="notifications.php" class="hidden hover:underline">Notifications</a>
       <a href="core/handleForms.php?logoutUserBtn=1" class="hover:underline">Logout</a>
     </nav>

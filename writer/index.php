@@ -100,6 +100,15 @@ if ($userObj->isAdmin()) {
                 </div>
               <?php } ?>
 
+              <?php if (!empty($article['category_name'])): ?>
+                <div class="mb-2">
+                  <span class="inline-block px-2 py-1 rounded bg-gray-600 text-white text-xs font-semibold">
+                    <?= htmlspecialchars($article['category_name']) ?>
+                  </span>
+                </div>
+              <?php endif; ?>
+
+
               <div class="text-sm text-gray-500 mb-2">
                 By <span class="font-semibold text-gray-800"><?php echo $article['username'] ?></span>
               </div>
